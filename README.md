@@ -85,6 +85,7 @@ composer install
 
 # Install JavaScript dependencies
 npm install
+npm install autoprefixer
 
 # Copy environment file
 cp .env.example .env
@@ -108,6 +109,8 @@ php artisan serve
 |------|-------|----------|
 | **Admin** | `admin@example.com` | `password` |
 | **HR** | `hr@example.com` | `password` |
+| **Manager** | `manager@example.com` | `password` |
+| **Employee** | `alice.johnson@example.com` | `password` |
 
 ---
 
@@ -151,8 +154,7 @@ Department ──belongs_to──> User (head)
 | GET | `/login` | Login page |
 | POST | `/login` | Authenticate user |
 | POST | `/logout` | Logout user |
-| GET | `/register` | Registration page |
-| POST | `/register` | Register new user |
+
 
 ### Dashboard
 | Method | URI | Description |
@@ -206,7 +208,7 @@ Department ──belongs_to──> User (head)
 
 ## Testing
 
-The project includes **69 feature tests** covering all core functionality.
+The project includes **68 feature tests** covering all core functionality.
 
 ```bash
 # Run all tests
@@ -280,6 +282,7 @@ database/
 │   └── UserFactory.php
 └── seeders/
     ├── DatabaseSeeder.php
+    ├── HolidaySeeder.php
     └── RoleSeeder.php
 resources/views/
 ├── admin/
