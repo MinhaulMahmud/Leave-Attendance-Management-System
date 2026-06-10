@@ -66,23 +66,19 @@ class AuthTest extends TestCase
         $response->assertRedirect('/dashboard');
     }
 
-    public function test_registration_page_loads(): void
+    public function test_registration_disabled(): void
     {
         $response = $this->get('/register');
-        $response->assertStatus(200);
-    }
+        $response->assertStatus(404);
 
-    public function test_user_can_register(): void
-    {
         $response = $this->post('/register', [
             'name' => 'New User',
             'email' => 'newuser@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
-
-        $response->assertRedirect('/home');
-        $this->assertDatabaseHas('users', ['email' => 'newuser@example.com']);
+        $response->assertStatus(404);
+        $this->assertDatabaseMissing('users', ['email' => 'newuser@example.com']);
     }
 
     public function test_password_reset_page_loads(): void

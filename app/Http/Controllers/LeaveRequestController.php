@@ -21,9 +21,9 @@ class LeaveRequestController extends Controller
         $user = Auth::user();
         if ($user->hasAnyRole(['admin', 'hr', 'manager'])) {
             $leaveRequests = LeaveRequest::with('user', 'leaveType')
-                ->whereIn('status', ['pending'])
-                ->orWhere(function ($q) use ($user) {
-                    $q->where('user_id', $user->id);
+                ->where(function ($q) use ($user) {
+                    $q->whereIn('status', ['pending'])
+                      ->orWhere('user_id', $user->id);
                 })
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);

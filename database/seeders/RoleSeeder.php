@@ -13,10 +13,8 @@ class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Create permissions
         Permission::create(['name' => 'manage users']);
         Permission::create(['name' => 'manage leave-types']);
         Permission::create(['name' => 'manage holidays']);
@@ -25,7 +23,6 @@ class RoleSeeder extends Seeder
         Permission::create(['name' => 'manage attendance']);
         Permission::create(['name' => 'manage settings']);
 
-        // Create roles and assign permissions
         $admin = Role::create(['name' => 'admin']);
         $admin->givePermissionTo(Permission::all());
 
@@ -46,22 +43,19 @@ class RoleSeeder extends Seeder
         ]);
 
         $employee = Role::create(['name' => 'employee']);
-        // Employee has no special permissions beyond what they can do via their own access
 
-        // Create default departments
         $departments = [
-            ['name' => 'Engineering', 'head_id' => null],
-            ['name' => 'Human Resources', 'head_id' => null],
-            ['name' => 'Marketing', 'head_id' => null],
-            ['name' => 'Finance', 'head_id' => null],
-            ['name' => 'Operations', 'head_id' => null],
+            ['name' => 'Engineering'],
+            ['name' => 'Human Resources'],
+            ['name' => 'Marketing'],
+            ['name' => 'Finance'],
+            ['name' => 'Operations'],
         ];
 
         foreach ($departments as $dept) {
             Department::create($dept);
         }
 
-        // Create default admin user
         $adminUser = User::create([
             'name' => 'Admin',
             'email' => 'admin@example.com',
@@ -70,7 +64,6 @@ class RoleSeeder extends Seeder
         ]);
         $adminUser->assignRole('admin');
 
-        // Create default HR user
         $hrUser = User::create([
             'name' => 'HR Manager',
             'email' => 'hr@example.com',
@@ -79,7 +72,38 @@ class RoleSeeder extends Seeder
         ]);
         $hrUser->assignRole('hr');
 
-        // Create default leave types
+        $managerUser = User::create([
+            'name' => 'John Manager',
+            'email' => 'manager@example.com',
+            'password' => bcrypt('password'),
+            'department_id' => Department::where('name', 'Engineering')->first()->id,
+        ]);
+        $managerUser->assignRole('manager');
+
+        $employeeNames = [
+            ['name' => 'Alice Johnson', 'dept' => 'Engineering'],
+            ['name' => 'Bob Smith', 'dept' => 'Engineering'],
+            ['name' => 'Carol Williams', 'dept' => 'Marketing'],
+            ['name' => 'David Brown', 'dept' => 'Marketing'],
+            ['name' => 'Eve Davis', 'dept' => 'Finance'],
+            ['name' => 'Frank Miller', 'dept' => 'Finance'],
+            ['name' => 'Grace Wilson', 'dept' => 'Human Resources'],
+            ['name' => 'Henry Moore', 'dept' => 'Operations'],
+            ['name' => 'Ivy Taylor', 'dept' => 'Engineering'],
+            ['name' => 'Jack Anderson', 'dept' => 'Marketing'],
+        ];
+
+        foreach ($employeeNames as $i => $emp) {
+            $user = User::create([
+                'name' => $emp['name'],
+                'email' => strtolower(str_replace(' ', '.', $emp['name'])) . '@example.com',
+                'password' => bcrypt('password'),
+                'department_id' => Department::where('name', $emp['dept'])->first()->id,
+                'manager_id' => $managerUser->id,
+            ]);
+            $user->assignRole('employee');
+        }
+
         $leaveTypes = [
             ['name' => 'Casual Leave', 'days_allowed' => 12, 'is_paid' => true],
             ['name' => 'Sick Leave', 'days_allowed' => 15, 'is_paid' => true],
